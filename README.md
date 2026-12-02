@@ -10,7 +10,7 @@ Aplicación en Python que encuentra una ruta desde el inicio **S** hasta la meta
 
 ## Funciones de la aplicación
 
-- Laberintos de ejemplo, generador aleatorio de 11×11 a 61×61 y abrir/guardar en `.txt`.
+- Laberintos de ejemplo, generador aleatorio de 11×11 a 101×101 y abrir/guardar en `.txt`.
 - Editor con el mouse: dibujar o borrar paredes y mover el inicio y la meta.
 - Animación de la búsqueda con velocidad ajustable y recorrido de la ruta.
 - Comparación de los tres algoritmos en el mismo tablero, con tarjetas y gráfico de barras.
