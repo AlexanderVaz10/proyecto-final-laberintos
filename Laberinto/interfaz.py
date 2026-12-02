@@ -21,11 +21,13 @@ TAM_LIENZO = 560
 
 CELDAS = {"#": "#1e293b", ".": "#e2e8f0", "S": VERDE, "E": ROJO}
 
-# Por cada algoritmo: colores de la onda de exploración, color de la ruta y función
+# Por cada algoritmo: colores de la onda de exploración, color del algoritmo,
+# color con el que pinto la ruta encima de la onda (que contraste) y función
 ALGORITMOS = {
-    "BFS": {"onda": ("#dbeafe", "#93c5fd"), "ruta": "#3b82f6", "funcion": bfs},
-    "Backtracking": {"onda": ("#ffedd5", "#fdba74"), "ruta": "#f97316", "funcion": backtracking},
-    "A*": {"onda": ("#f3e8ff", "#d8b4fe"), "ruta": "#a855f7", "funcion": a_estrella},
+    "BFS": {"onda": ("#7dd3fc", "#2563eb"), "ruta": "#3b82f6", "camino": "#facc15", "funcion": bfs},
+    "Backtracking": {"onda": ("#fdba74", "#ea580c"), "ruta": "#f97316", "camino": "#1e40af",
+                     "funcion": backtracking},
+    "A*": {"onda": ("#d8b4fe", "#9333ea"), "ruta": "#a855f7", "camino": "#facc15", "funcion": a_estrella},
 }
 EJEMPLOS = {"Normal": NORMAL, "Límite": LIMITE, "Sin salida": SIN_SALIDA}
 HERRAMIENTAS = {"Pared": "#", "Borrar": ".", "Inicio": "S", "Meta": "E"}
@@ -455,7 +457,7 @@ class App:
             for i, celda in enumerate(explorados):
                 self.pintar(celda, self.onda(nombre, i, len(explorados)))
             for celda in ruta or []:
-                self.pintar(celda, ALGORITMOS[nombre]["ruta"])
+                self.pintar(celda, ALGORITMOS[nombre]["camino"])
             self.terminar(nombre, ruta)
 
     def onda(self, nombre, i, total):
@@ -480,7 +482,7 @@ class App:
 
     def recorrer(self, nombre, ruta, i=0):
         # Avanzo un marcador por la ruta y la voy pintando detrás de él
-        color = ALGORITMOS[nombre]["ruta"]
+        color = ALGORITMOS[nombre]["camino"]
         paso = max(1, len(ruta) // 120)
         for celda in ruta[i:i + paso]:
             self.pintar(celda, color)
