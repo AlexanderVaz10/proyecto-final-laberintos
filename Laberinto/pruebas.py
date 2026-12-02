@@ -1,7 +1,8 @@
 import time
 
 from algoritmos import a_estrella, backtracking, bfs
-from laberintos import NORMAL, LIMITE, SIN_SALIDA, generar
+from laberintos import (NORMAL, LIMITE, SIN_SALIDA, generar, limite_aleatorio,
+                        sin_paredes, sin_salida_aleatorio)
 
 # Caso adverso: el mapa no tiene meta
 SIN_META = [
@@ -26,6 +27,9 @@ def casos():
         ("Límite: S junto a E", LIMITE, "1 paso"),
         ("Sin salida", SIN_SALIDA, "sin ruta"),
         ("Sin meta en el mapa", SIN_META, "sin ruta"),
+        ("Sin paredes 21x21", sin_paredes(21, 21), "36 pasos"),
+        ("Sin salida 21x21", sin_salida_aleatorio(21, 21, semilla=1), "sin ruta"),
+        ("Límite 21x21", limite_aleatorio(21, 21, semilla=1), "1 paso"),
     ]
     for nombre, laberinto, esperado in lista:
         ruta, explorados = bfs(laberinto)

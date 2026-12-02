@@ -3,7 +3,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from algoritmos import a_estrella, backtracking, bfs
-from laberintos import LIMITE, NORMAL, SIN_SALIDA, generar
+from laberintos import NORMAL, generar, limite_aleatorio, sin_paredes, sin_salida_aleatorio
 from sonidos import Sonido
 
 # Paleta oscura de la aplicación
@@ -29,7 +29,14 @@ ALGORITMOS = {
                      "funcion": backtracking},
     "A*": {"onda": ("#d8b4fe", "#9333ea"), "ruta": "#a855f7", "camino": "#84cc16", "funcion": a_estrella},
 }
-EJEMPLOS = {"Normal": NORMAL, "Límite": LIMITE, "Sin salida": SIN_SALIDA}
+# Cada modo recibe el tamaño n y devuelve un laberinto de n × n
+MODOS = {
+    "Laberinto": lambda n: generar(n, n),
+    "Sin paredes": lambda n: sin_paredes(n, n),
+    "Sin salida": lambda n: sin_salida_aleatorio(n, n),
+    "Límite": lambda n: limite_aleatorio(n, n),
+    "Ejemplo 9×11": lambda n: NORMAL,
+}
 HERRAMIENTAS = {"Pared": "#", "Borrar": ".", "Inicio": "S", "Meta": "E"}
 VELOCIDADES = {1: "Muy lenta", 2: "Lenta", 3: "Normal", 4: "Rápida", 5: "Muy rápida"}
 
@@ -157,7 +164,7 @@ class App:
         self.crear_resultados(derecha)
         self.crear_barra()
         self.atajos()
-        self.cargar_ejemplo()
+        self.crear()
 
     # ---------- Construcción de la ventana ----------
 
@@ -210,19 +217,18 @@ class App:
 
     def crear_controles(self, panel):
         seccion(panel, "LABERINTO")
-        fila = tk.Frame(panel, bg=PANEL)
-        fila.pack(fill="x")
-        self.ejemplo = tk.StringVar(value="Normal")
-        ttk.Combobox(fila, textvariable=self.ejemplo, values=list(EJEMPLOS),
-                     state="readonly", width=12).pack(side="left", fill="x", expand=True)
-        Boton(fila, "Cargar", BORDE, self.cargar_ejemplo, self.sonido,
-              padx=10).pack(side="left", padx=(6, 0))
+        self.modo = tk.StringVar(value="Laberinto")
+        lista = ttk.Combobox(panel, textvariable=self.modo, values=list(MODOS),
+                             state="readonly", width=24)
+        lista.pack(fill="x")
+        # Al elegir otro modo creo el laberinto de inmediato
+        lista.bind("<<ComboboxSelected>>", lambda e: self.crear())
 
         self.tamano = tk.IntVar(value=15)
         self.texto_tamano = tk.Label(panel, bg=PANEL, fg=TEXTO, font=(FUENTE, 9))
         self.texto_tamano.pack(anchor="w", pady=(10, 0))
         self.escala(panel, self.tamano, 5, 50, self.ver_tamano)
-        Boton(panel, "Generar aleatorio", BORDE, self.generar_aleatorio,
+        Boton(panel, "Crear laberinto", BORDE, self.crear,
               self.sonido).pack(fill="x", pady=(4, 0))
 
         seccion(panel, "EDITAR CON EL MOUSE")
@@ -287,7 +293,7 @@ class App:
         barra.grid(row=2, column=0, columnspan=3, sticky="ew", padx=20, pady=(0, 12))
         self.mensaje = tk.Label(barra, text="", bg=FONDO, fg=TEXTO, font=(FUENTE, 9, "bold"))
         self.mensaje.pack(side="left")
-        tk.Label(barra, text="Atajos: 1 BFS · 2 Backtracking · 3 A* · C comparar · G generar · Esc limpiar",
+        tk.Label(barra, text="Atajos: 1 BFS · 2 Backtracking · 3 A* · C comparar · G crear · Esc limpiar",
                  bg=FONDO, fg=SUAVE, font=(FUENTE, 8)).pack(side="right")
         self.info = tk.Label(barra, text="", bg=FONDO, fg=SUAVE, font=(FUENTE, 9))
         self.info.pack(side="right", padx=20)
@@ -296,14 +302,14 @@ class App:
         for tecla, nombre in [("1", "BFS"), ("2", "Backtracking"), ("3", "A*")]:
             self.ventana.bind(tecla, lambda e, n=nombre: self.resolver(n))
         self.ventana.bind("c", lambda e: self.comparar())
-        self.ventana.bind("g", lambda e: self.generar_aleatorio())
+        self.ventana.bind("g", lambda e: self.crear())
         self.ventana.bind("<Escape>", lambda e: self.limpiar())
 
     # ---------- Opciones ----------
 
     def ver_tamano(self):
         n = self.tamano.get() * 2 + 1
-        self.texto_tamano.config(text=f"Tamaño aleatorio: {n} × {n}")
+        self.texto_tamano.config(text=f"Tamaño: {n} × {n}")
 
     def ver_velocidad(self):
         self.texto_velocidad.config(text=f"Velocidad: {VELOCIDADES[self.velocidad.get()]}")
@@ -324,13 +330,11 @@ class App:
         self.sonido.tocar("cargar")
         self.avisar(f"Laberinto cargado: {nombre}")
 
-    def cargar_ejemplo(self):
-        nombre = self.ejemplo.get()
-        self.usar(EJEMPLOS[nombre], nombre)
-
-    def generar_aleatorio(self):
+    def crear(self):
+        # Creo el laberinto del modo elegido con el tamaño del deslizador
+        modo = self.modo.get()
         n = self.tamano.get() * 2 + 1
-        self.usar(generar(n, n), "Aleatorio")
+        self.usar(MODOS[modo](n), modo)
 
     def abrir(self):
         ruta = filedialog.askopenfilename(title="Abrir laberinto",
@@ -507,6 +511,11 @@ class App:
             self.avisar(f"{nombre}: no hay ruta a la salida", ROJO)
         else:
             self.sonido.tocar("ruta")
+            # Trazo una línea sobre la ruta para que se vea su recorrido aunque cubra mucho
+            color = mezclar(ALGORITMOS[nombre]["camino"], "#000000", 0.45)
+            puntos = [p for celda in ruta for p in self.centro(celda)]
+            self.lienzo.create_line(*puntos, fill=color, width=max(2, self.lado // 4),
+                                    capstyle="round", joinstyle="round", tags="linea")
             n = len(ruta) - 1
             self.avisar(f"{nombre} encontró una ruta de {n} {'paso' if n == 1 else 'pasos'}",
                         ALGORITMOS[nombre]["ruta"])
