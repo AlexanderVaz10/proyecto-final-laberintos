@@ -218,7 +218,7 @@ class App:
         self.tamano = tk.IntVar(value=15)
         self.texto_tamano = tk.Label(panel, bg=PANEL, fg=TEXTO, font=(FUENTE, 9))
         self.texto_tamano.pack(anchor="w", pady=(10, 0))
-        self.escala(panel, self.tamano, 5, 30, self.ver_tamano)
+        self.escala(panel, self.tamano, 5, 50, self.ver_tamano)
         Boton(panel, "Generar aleatorio", BORDE, self.generar_aleatorio,
               self.sonido).pack(fill="x", pady=(4, 0))
 
