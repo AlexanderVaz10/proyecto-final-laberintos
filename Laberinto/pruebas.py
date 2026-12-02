@@ -1,6 +1,6 @@
 import time
 
-from algoritmos import bfs, backtracking
+from algoritmos import a_estrella, backtracking, bfs
 from laberintos import NORMAL, LIMITE, SIN_SALIDA, generar
 
 # Caso adverso: el mapa no tiene meta
@@ -33,13 +33,21 @@ def casos():
         estado = "OK" if obtenido == esperado else "NO"
         print(f"{nombre:22} esperado: {esperado:9} obtenido: {obtenido:9} {estado}")
 
+    # A* también debe dar siempre una ruta tan corta como la de BFS
+    iguales = 0
+    for semilla in range(30):
+        laberinto = generar(21, 21, semilla=semilla)
+        iguales += len(bfs(laberinto)[0]) == len(a_estrella(laberinto)[0])
+    estado = "OK" if iguales == 30 else "NO"
+    print(f"{'A* igual a BFS':22} esperado: {'30 de 30':9} obtenido: {f'{iguales} de 30':9} {estado}")
+
 
 def rendimiento():
     # Promedio 20 laberintos por tamaño para que el tiempo sea estable
     print("\nRENDIMIENTO (promedio de 20 laberintos por tamaño)")
     print(f"{'Tamaño':9}{'Algoritmo':14}{'Ruta':>8}{'Exploradas':>12}{'Tiempo (ms)':>13}")
     for n in [21, 51, 101, 201]:
-        for nombre, funcion in [("BFS", bfs), ("Backtracking", backtracking)]:
+        for nombre, funcion in [("BFS", bfs), ("Backtracking", backtracking), ("A*", a_estrella)]:
             total_ruta, total_exp, total_ms = 0, 0, 0
             for semilla in range(20):
                 laberinto = generar(n, n, semilla=semilla)

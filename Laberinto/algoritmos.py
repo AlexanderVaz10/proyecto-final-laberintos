@@ -1,3 +1,4 @@
+import heapq
 from collections import deque
 
 # Me muevo arriba, abajo, izquierda y derecha
@@ -85,4 +86,38 @@ def backtracking(laberinto):
         if not avance:
             # Callejón sin salida: retrocedo
             camino.pop()
+    return None, explorados
+
+
+def a_estrella(laberinto):
+    inicio = buscar(laberinto, "S")
+    meta = buscar(laberinto, "E")
+    if inicio is None or meta is None:
+        return None, []
+
+    def distancia(celda):
+        # Distancia Manhattan: lo mínimo que me falta para llegar a la meta
+        return abs(celda[0] - meta[0]) + abs(celda[1] - meta[1])
+
+    # En el heap guardo (costo estimado, distancia a la meta, celda)
+    heap = [(distancia(inicio), distancia(inicio), inicio)]
+    padre = {inicio: None}
+    costo = {inicio: 0}
+    cerrados = set()
+    explorados = []
+    while heap:
+        _, _, actual = heapq.heappop(heap)
+        if actual in cerrados:
+            continue
+        cerrados.add(actual)
+        explorados.append(actual)
+        if actual == meta:
+            return reconstruir(padre, meta), explorados
+        for v in vecinos(laberinto, actual):
+            nuevo = costo[actual] + 1
+            # Solo actualizo si encontré un camino más corto hacia v
+            if v not in costo or nuevo < costo[v]:
+                costo[v] = nuevo
+                padre[v] = actual
+                heapq.heappush(heap, (nuevo + distancia(v), distancia(v), v))
     return None, explorados

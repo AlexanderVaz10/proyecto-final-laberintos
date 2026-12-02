@@ -2,24 +2,35 @@
 
 Proyecto final del curso **Análisis de Algoritmos y Estrategias de Programación** (COMP1303A, UPN 2026-2).
 
-Aplicación en Python que encuentra una ruta desde el inicio **S** hasta la meta **E** de un laberinto y compara dos estrategias:
+Aplicación en Python que encuentra una ruta desde el inicio **S** hasta la meta **E** de un laberinto y compara tres estrategias:
 
 - **BFS** (búsqueda en anchura): explora por niveles con una cola y garantiza la ruta más corta.
 - **Backtracking**: avanza con una pila y retrocede en los callejones sin salida; encuentra una ruta, no necesariamente la más corta.
+- **A\***: usa una cola de prioridad y la distancia Manhattan a la meta; da la ruta más corta explorando menos celdas.
+
+## Funciones de la aplicación
+
+- Laberintos de ejemplo, generador aleatorio de 11×11 a 61×61 y abrir/guardar en `.txt`.
+- Editor con el mouse: dibujar o borrar paredes y mover el inicio y la meta.
+- Animación de la búsqueda con velocidad ajustable y recorrido de la ruta.
+- Comparación de los tres algoritmos en el mismo tablero, con tarjetas y gráfico de barras.
+- Sonidos de interacción (Windows) y atajos de teclado: `1` BFS, `2` Backtracking, `3` A*, `C` comparar, `G` generar, `Esc` limpiar.
 
 ## Estructura
 
 ```
 Laberinto/
-├── algoritmos.py   BFS, backtracking y funciones de apoyo
+├── algoritmos.py   BFS, backtracking, A* y funciones de apoyo
 ├── laberintos.py   casos de prueba y generador aleatorio
-├── interfaz.py     ventana con tkinter y animación
-└── pruebas.py      casos de prueba y medición de rendimiento
+├── interfaz.py     ventana con tkinter, editor y animación
+├── sonidos.py      genera y reproduce los sonidos
+├── pruebas.py      casos de prueba y medición de rendimiento
+└── ejemplo.txt     laberinto de ejemplo para abrir
 ```
 
 ## Cómo ejecutar
 
-Requiere Python 3.12 (tkinter viene incluido; no hay que instalar nada más).
+Requiere Python 3.12 (tkinter, wave y winsound vienen incluidos; no hay que instalar nada más).
 
 ```
 cd Laberinto
@@ -33,13 +44,13 @@ python pruebas.py     # casos de prueba y tiempos
 
 ## Resultados (promedio de 20 laberintos por tamaño)
 
-| Tamaño | BFS: ruta | Backtracking: ruta | Tiempo (ambos) |
-|---|---|---|---|
-| 21×21 | 56 pasos | 81.8 pasos | menos de 1 ms |
-| 101×101 | 265.6 pasos | 1517.4 pasos | ≈ 5 ms |
-| 201×201 | 539.4 pasos | 5576 pasos | ≈ 23 ms |
+| Tamaño | Ruta BFS / A* | Ruta backtracking | Exploradas BFS | Exploradas A* | Tiempo BFS | Tiempo A* |
+|---|---|---|---|---|---|---|
+| 21×21 | 56 | 81.8 | 167 | 109 | 0.17 ms | 0.21 ms |
+| 51×51 | 131.6 | 427.8 | 1 250 | 695 | 1.2 ms | 1.3 ms |
+| 201×201 | 539.4 | 5 576 | 20 890 | 16 480 | 22.8 ms | 37.8 ms |
 
-Ambos algoritmos son O(F·C) en tiempo y espacio (F filas, C columnas), pero solo BFS garantiza la ruta más corta.
+BFS y backtracking son O(F·C); A* es O(F·C·log(F·C)) por la cola de prioridad. BFS y A* garantizan la ruta más corta; A* explora menos celdas, pero cada paso le cuesta más.
 
 ## Autor
 
