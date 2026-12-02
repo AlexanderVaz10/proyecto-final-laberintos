@@ -25,9 +25,9 @@ CELDAS = {"#": "#1e293b", ".": "#e2e8f0", "S": VERDE, "E": ROJO}
 # color con el que pinto la ruta encima de la onda (que contraste) y función
 ALGORITMOS = {
     "BFS": {"onda": ("#7dd3fc", "#2563eb"), "ruta": "#3b82f6", "camino": "#facc15", "funcion": bfs},
-    "Backtracking": {"onda": ("#fdba74", "#ea580c"), "ruta": "#f97316", "camino": "#1e40af",
+    "Backtracking": {"onda": ("#fdba74", "#ea580c"), "ruta": "#f97316", "camino": "#0f766e",
                      "funcion": backtracking},
-    "A*": {"onda": ("#d8b4fe", "#9333ea"), "ruta": "#a855f7", "camino": "#facc15", "funcion": a_estrella},
+    "A*": {"onda": ("#d8b4fe", "#9333ea"), "ruta": "#a855f7", "camino": "#84cc16", "funcion": a_estrella},
 }
 EJEMPLOS = {"Normal": NORMAL, "Límite": LIMITE, "Sin salida": SIN_SALIDA}
 HERRAMIENTAS = {"Pared": "#", "Borrar": ".", "Inicio": "S", "Meta": "E"}
@@ -76,7 +76,10 @@ class Tarjeta:
         cuerpo = tk.Frame(marco, bg=TARJETA, padx=10, pady=6)
         cuerpo.pack(side="left", fill="both", expand=True)
         tk.Label(cuerpo, text=nombre, bg=TARJETA, fg=self.color,
-                 font=(FUENTE, 10, "bold")).grid(row=0, column=0, columnspan=3, sticky="w")
+                 font=(FUENTE, 10, "bold")).grid(row=0, column=0, columnspan=2, sticky="w")
+        # Etiqueta con el color de la ruta de este algoritmo en el tablero
+        tk.Label(cuerpo, text=" ruta ", bg=ALGORITMOS[nombre]["camino"], fg=TARJETA,
+                 font=(FUENTE, 7, "bold")).grid(row=0, column=2, sticky="e")
         self.valores = {}
         for col, campo in enumerate(["Ruta", "Exploradas", "Tiempo"]):
             tk.Label(cuerpo, text=campo, bg=TARJETA, fg=SUAVE,
